@@ -14,6 +14,8 @@ import { Latest } from "./components/Pages/Latest";
 import { Complaints } from "./components/Pages/Complaints";
 import { Dashboard } from "./components/Dashboard/Dashboard";
 import { AdminDashboard } from "./components/Admin/AdminDashboard";
+import { About } from "./components/Pages/About";
+import { Contact } from "./components/Pages/Contact";
 import "./index.css";
 
 function AppContent() {
@@ -36,6 +38,8 @@ function AppContent() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
           
           {/* Auth Route */}
           <Route

@@ -18,15 +18,21 @@ export function Header() {
 
 	const navigation = [
 		{ name: "Home", href: "/" },
+		...(user ? [] : [
+			{ name: "About", href: "/about" },
+			{ name: "Contact", href: "/contact" },
+		]),
 	];
 
 	const protectedNavigation = [
-		{ name: "Dashboard", href: "/dashboard" },
-		{ name: "Clubs", href: "/clubs" },
-		{ name: "Elections", href: "/elections" },
-		{ name: "Services", href: "/services" },
-		{ name: "Latest", href: "/latest" },
-		{ name: "Complaints", href: "/complaints" },
+		...(user ? [
+			{ name: "Dashboard", href: "/dashboard" },
+			{ name: "Clubs", href: "/clubs" },
+			{ name: "Elections", href: "/elections" },
+			{ name: "Services", href: "/services" },
+			{ name: "Latest", href: "/latest" },
+			{ name: "Complaints", href: "/complaints" },
+		] : []),
 	];
 
 	return (

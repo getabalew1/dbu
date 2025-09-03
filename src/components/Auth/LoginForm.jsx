@@ -27,9 +27,6 @@ export function LoginForm() {
   const { login, adminLogin, register } = useAuth();
 
   const validateUsername = (username) => {
-    if (loginType === "admin") {
-      return username.length > 0; // Admin usernames can be flexible
-    }
     const regex = /^dbu\d{8}$/i;
     return regex.test(username);
   };
@@ -50,11 +47,7 @@ export function LoginForm() {
 
     try {
       if (!validateUsername(formData.username)) {
-        if (loginType === "student") {
-          toast.error("Username must start with 'dbu' followed by 8 digits (e.g., dbu10304058)");
-        } else {
-          toast.error("Please enter a valid admin username");
-        }
+        toast.error("Username must start with 'dbu' followed by 8 digits (e.g., dbu10304058)");
         return;
       }
 
@@ -156,7 +149,7 @@ export function LoginForm() {
           </div>
         </div>
 
-        {/* Login Type Toggle (only for login) */}
+        {/* Login Type Toggle */}
         {!showRegister && (
           <div className="flex bg-gray-100 rounded-lg p-1">
             <button
@@ -211,10 +204,7 @@ export function LoginForm() {
               />
             </div>
             <p className="mt-1 text-xs text-gray-500">
-              {loginType === "admin" 
-                ? "Enter your admin username" 
-                : "Must start with 'dbu' followed by 8 digits"
-              }
+              Must start with 'dbu' followed by 8 digits
             </p>
           </div>
 
@@ -383,14 +373,16 @@ export function LoginForm() {
           </motion.button>
 
           {/* Toggle between login and register */}
-          <div className="text-center">
+          {loginType === "student" && (
+            <div className="text-center">
             <button
               type="button"
               onClick={() => setShowRegister(!showRegister)}
               className="text-blue-600 hover:text-blue-700 font-medium">
               {showRegister ? "Already have an account? Login" : "Don't have an account? Register"}
             </button>
-          </div>
+            </div>
+          )}
 
           {/* Demo Credentials */}
           {!showRegister && (
@@ -399,7 +391,7 @@ export function LoginForm() {
                 <p className="font-medium text-blue-800 mb-2">Demo Credentials:</p>
                 {loginType === "admin" ? (
                   <div className="text-blue-700">
-                    <span>Username: dbu10101030 or admindbu12</span><br />
+                    <span>Username: dbu10101030</span><br />
                     <span>Password: Admin123#</span>
                   </div>
                 ) : (
