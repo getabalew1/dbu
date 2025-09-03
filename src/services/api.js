@@ -358,6 +358,14 @@ class ApiService {
       method: 'POST'
     });
   }
+
+  // Contact form submission
+  async submitContactForm(contactData) {
+    return this.request('/contact', {
+      method: 'POST',
+      body: JSON.stringify(contactData)
+    });
+  }
 }
 
 export const apiService = new ApiService();

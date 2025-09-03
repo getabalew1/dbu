@@ -92,17 +92,27 @@ export const Home = () => {
 
 							<div className="flex flex-col sm:flex-row gap-4 justify-center">
 								{!user ? (
-									<Link
-										to="/login"
-										className="bg-white text-blue-700 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
-										Get Started
-									</Link>
+									<>
+										<Link
+											to="/login"
+											className="bg-white text-blue-700 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
+											Get Started
+										</Link>
+										<Link
+											to="/about"
+											className="border-2 border-white text-white px-8 py-4 rounded-xl font-semibold hover:bg-white hover:text-blue-700 transition-colors">
+											Learn More
+										</Link>
+									</>
 								) : (
-									<Link
-										to="/dashboard"
-										className="bg-white text-blue-700 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
-										Go to Dashboard
-									</Link>
+									<div className="text-center">
+										<p className="text-blue-100 mb-4">Welcome back! You're logged in as {user.isAdmin ? 'Admin' : 'Student'}</p>
+										<Link
+											to="/dashboard"
+											className="bg-white text-blue-700 px-8 py-4 rounded-xl font-semibold hover:bg-blue-50 transition-colors">
+											Go to Dashboard
+										</Link>
+									</div>
 								)}
 
 							</div>

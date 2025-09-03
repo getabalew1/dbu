@@ -40,7 +40,8 @@ export function Elections() {
     year: "",
     academicYear: "",
     position: "President",
-    profileImage: "",
+    profileImageFile: null,
+    profileImagePreview: "",
     platform: "",
     biography: "",
   });
@@ -77,6 +78,26 @@ export function Elections() {
     }
   };
 
+  const handleCandidateImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast.error("Image size must be less than 5MB");
+        return;
+      }
+      
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setNewCandidate({
+          ...newCandidate,
+          profileImageFile: file,
+          profileImagePreview: e.target.result
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAddCandidate = (e) => {
     e.preventDefault();
     
@@ -92,7 +113,7 @@ export function Elections() {
       year: newCandidate.year || newCandidate.academicYear,
       academicYear: newCandidate.academicYear,
       position: newCandidate.position,
-      profileImage: newCandidate.profileImage || "https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?auto=compress&cs=tinysrgb&w=400",
+      profileImage: newCandidate.profileImagePreview || "https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?auto=compress&cs=tinysrgb&w=400",
       platform: newCandidate.platform ? newCandidate.platform.split(',').map(p => p.trim()) : ["Student Welfare", "Academic Excellence"],
       biography: newCandidate.biography || `Candidate for ${newCandidate.position}`,
       votes: 0,
@@ -112,7 +133,8 @@ export function Elections() {
       year: "",
       academicYear: "",
       position: "President",
-      profileImage: "",
+      profileImageFile: null,
+      profileImagePreview: "",
       platform: "",
       biography: "",
     });
@@ -195,6 +217,11 @@ export function Elections() {
   const handleVote = async (electionId, candidateId) => {
     if (!user) {
       toast.error("Please login to vote");
+      return;
+    }
+
+    if (user.isAdmin) {
+      toast.error("Admins cannot vote in elections");
       return;
     }
 
@@ -520,17 +547,25 @@ export function Elections() {
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Profile Image URL
+                        Profile Image
                       </label>
-                      <input
-                        type="url"
-                        value={newCandidate.profileImage}
-                        onChange={(e) =>
-                          setNewCandidate({ ...newCandidate, profileImage: e.target.value })
-                        }
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                        placeholder="https://example.com/image.jpg"
-                      />
+                      <div className="space-y-2">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleCandidateImageUpload}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        />
+                        {newCandidate.profileImagePreview && (
+                          <div className="mt-2">
+                            <img
+                              src={newCandidate.profileImagePreview}
+                              alt="Preview"
+                              className="w-16 h-16 object-cover rounded-full border border-gray-300"
+                            />
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -880,10 +915,17 @@ export function Elections() {
                               {(candidate.votes || 0).toLocaleString()}
                             </p>
                             <p className="text-sm text-gray-500">votes</p>
+                            {user?.isAdmin && (
+                              <p className="text-xs text-gray-400 mt-1">
+                                {((candidate.votes || 0) / Math.max(selectedElection.totalVotes, 1) * 100).toFixed(1)}%
+                              </p>
+                            )}
                           </div>
                         </div>
                         
-                        {selectedElection.status === "active" && !votedElections.has(selectedElection._id || selectedElection.id) && (
+                        {selectedElection.status === "active" && 
+                         !votedElections.has(selectedElection._id || selectedElection.id) && 
+                         !user?.isAdmin && (
                           <motion.button
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
@@ -900,6 +942,27 @@ export function Elections() {
                     <p className="text-gray-500 text-center py-4">No candidates added yet</p>
                   )}
                 </div>
+                
+                {user?.isAdmin && selectedElection.status === "completed" && (
+                  <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                    <h4 className="font-semibold text-gray-900 mb-2">Election Results</h4>
+                    <div className="space-y-2">
+                      {selectedElection.candidates
+                        ?.sort((a, b) => (b.votes || 0) - (a.votes || 0))
+                        .map((candidate, index) => (
+                          <div key={index} className="flex justify-between items-center">
+                            <span className="font-medium">{candidate.name}</span>
+                            <div className="text-right">
+                              <span className="font-bold">{candidate.votes || 0} votes</span>
+                              <span className="text-sm text-gray-500 ml-2">
+                                ({((candidate.votes || 0) / Math.max(selectedElection.totalVotes, 1) * 100).toFixed(1)}%)
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           </div>

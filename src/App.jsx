@@ -45,7 +45,11 @@ function AppContent() {
           <Route
             path="/login"
             element={
-              user ? <Navigate to="/dashboard" replace /> : <LoginForm />
+              user ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <LoginForm />
+              )
             }
           />
 
@@ -117,7 +121,12 @@ function AppContent() {
           />
 
           {/* Fallback Route */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route 
+            path="*" 
+            element={
+              user ? <Navigate to="/dashboard" replace /> : <Navigate to="/" replace />
+            } 
+          />
         </Routes>
       </Layout>
       

@@ -334,6 +334,14 @@ router.post('/:id/vote', protect, async (req, res) => {
       });
     }
 
+    // Prevent admins from voting
+    if (req.user.isAdmin || req.user.role === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrators cannot vote in elections'
+      });
+    }
+
     const election = await Election.findById(req.params.id);
     if (!election) {
       return res.status(404).json({
@@ -390,7 +398,12 @@ router.post('/:id/vote', protect, async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Vote cast successfully'
+      message: 'Vote cast successfully',
+      election: {
+        id: election._id,
+        totalVotes: election.totalVotes,
+        hasVoted: true
+      }
     });
   } catch (error) {
     console.error('Vote error:', error);

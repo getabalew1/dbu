@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import toast from "react-hot-toast";
+import { apiService } from "../../services/api";
 
 export  function Contact() {
   const [formData, setFormData] = useState({
@@ -20,6 +21,7 @@ export  function Contact() {
     message: "",
     category: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const contactInfo = [
     {
@@ -72,17 +74,29 @@ export  function Contact() {
       return;
     }
 
-    // Simulate sending message
-    toast.success("Your message has been sent!");
+    const submitMessage = async () => {
+      try {
+        setIsSubmitting(true);
+        await apiService.submitContactForm(formData);
+        toast.success("Your message has been sent successfully!");
+        
+        // Reset form
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: "",
+          category: "",
+        });
+      } catch (error) {
+        console.error("Failed to send message:", error);
+        toast.error("Failed to send message. Please try again.");
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
 
-    // Reset form
-    setFormData({
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-      category: "",
-    });
+    submitMessage();
   };
 
   const handleInputChange = (e) => {
@@ -296,10 +310,20 @@ export  function Contact() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   type="submit"
-                  className="bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors inline-flex items-center"
+                  disabled={isSubmitting}
+                  className="bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 transition-colors inline-flex items-center disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-5 h-5 mr-2" />
-                  Send Message
+                  {isSubmitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-5 h-5 mr-2" />
+                      Send Message
+                    </>
+                  )}
                 </motion.button>
               </div>
             </form>

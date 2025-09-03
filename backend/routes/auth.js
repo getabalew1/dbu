@@ -211,7 +211,7 @@ router.post("/admin-login", async (req, res) => {
     if (!admin) {
       return res.status(401).json({ 
         success: false,
-        message: "Invalid username or password" 
+        message: "Admin account not found. Please contact system administrator." 
       });
     }
 
@@ -224,7 +224,7 @@ router.post("/admin-login", async (req, res) => {
       });
       return res.status(403).json({ 
         success: false,
-        message: "Access denied. Admin privileges required." 
+        message: "Access denied. This account does not have admin privileges." 
       });
     }
 
@@ -259,7 +259,7 @@ router.post("/admin-login", async (req, res) => {
 
       return res.status(401).json({ 
         success: false,
-        message: "Invalid username or password" 
+        message: "Invalid credentials. Please check your username and password." 
       });
     }
 
@@ -303,113 +303,6 @@ router.post("/admin-login", async (req, res) => {
     return res.status(500).json({ 
       success: false,
       message: "Internal server error" 
-    });
-  }
-});
-
-// TEMPORARY: Check admin user status
-router.get("/debug-admin/:username", async (req, res) => {
-  try {
-    const user = await User.findOne({ username: req.params.username });
-    
-    if (!user) {
-      return res.status(404).json({ 
-        success: false, 
-        message: 'User not found' 
-      });
-    }
-
-    return res.json({
-      success: true,
-      user: {
-        username: user.username,
-        email: user.email,
-        role: user.role,
-        isAdmin: user.isAdmin,
-        isActive: user.isActive,
-        isLocked: user.isLocked,
-        loginAttempts: user.loginAttempts,
-        lockUntil: user.lockUntil
-      }
-    });
-  } catch (error) {
-    console.error('Debug admin error:', error);
-    return res.status(500).json({ 
-      success: false,
-      message: 'Server error' 
-    });
-  }
-});
-
-// TEMPORARY: Fix admin privileges
-router.post("/fix-admin", async (req, res) => {
-  try {
-    const { username } = req.body;
-    
-    const user = await User.findOne({ username });
-    if (!user) {
-      return res.status(404).json({ 
-        success: false,
-        message: 'User not found' 
-      });
-    }
-
-    // Make user an admin
-    user.isAdmin = true;
-    user.role = 'admin';
-    user.isActive = true;
-    user.isLocked = false;
-    user.loginAttempts = 0;
-    user.lockUntil = undefined;
-    
-    await user.save();
-
-    return res.json({ 
-      success: true, 
-      message: `Admin privileges granted to ${username}`,
-      user: {
-        username: user.username,
-        isAdmin: user.isAdmin,
-        role: user.role,
-        isActive: user.isActive,
-        isLocked: user.isLocked
-      }
-    });
-  } catch (error) {
-    console.error('Fix admin error:', error);
-    return res.status(500).json({ 
-      success: false,
-      message: 'Server error' 
-    });
-  }
-});
-
-// TEMPORARY: Reset admin password
-router.post("/reset-admin-password", async (req, res) => {
-  try {
-    const { username, newPassword } = req.body;
-    
-    const user = await User.findOne({ username });
-    if (!user) {
-      return res.status(404).json({ 
-        success: false,
-        message: 'User not found' 
-      });
-    }
-
-    // Reset password (will be hashed automatically)
-    user.password = newPassword;
-    await user.save();
-
-    return res.json({ 
-      success: true, 
-      message: `Password reset for ${username}` 
-    });
-  } catch (error) {
-    console.error('Reset password error:', error);
-    return res.status(500).json({ 
-      success: false,
-      message: 'Server error' 
     });
   }
 });
